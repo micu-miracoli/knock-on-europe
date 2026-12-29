@@ -30,3 +30,11 @@
 @media (max-width:760px) { .plate span:not(.tag) { display:none } }
 .keep { white-space:nowrap } .app[data-busy] .bar nav { visibility:hidden } .app[data-busy] .logo { background:var(--sky); padding:4px 14px; margin-left:-14px; border-radius:12px }
 @media (min-width:761px) { .map .ask h1 { font-size:clamp(1.5rem,2.7vw,2.5rem) } }
+/* Netlify's free plan pins a badge (about 190 x 60px) to the bottom right corner. Keep that corner clear, but only while the badge is there. */
+@media (min-width:761px) { :root:has(#nl-badge-frame) .house { bottom:68px } }
+@media (min-width:1181px) { :root:has(#nl-badge-frame) .tools { padding-right:205px } }
+@media (min-width:1181px) and (max-width:1470px) { :root:has(#nl-badge-frame) .tools { & .wide { display:none } & .seg button { padding:0 8px } } }
+@media (min-width:761px) and (max-width:1180px) { :root:has(#nl-badge-frame) .doors { width:calc(100% - 180px) } }
+@media (max-width:760px) { :root:has(#nl-badge-frame) { & .house { padding-bottom:76px } & .doors { order:0; flex:1 1 calc(100% - 140px); width:0 } & .tools .seg:last-child { order:1 } & .tools .seg:first-child { order:2; margin-right:auto } } }
+@media (max-width:389px) { :root:has(#nl-badge-frame) .tools .seg:first-child button { padding:0 5px } }
+@media (max-width:355px) { :root:has(#nl-badge-frame) .tools { padding-bottom:66px } }
