@@ -1,0 +1,13 @@
+// data/investors.psv -> lib/investors.json, with a place on the map for every city.
+import fs from 'node:fs';
+import { project } from './bake-map.mjs';
+const CITY = Object.fromEntries(`London GB 51.51 -.13|Stamford GB 52.65 -.48|Cambridge GB 52.2 .12|Oxford GB 51.75 -1.26|Manchester GB 53.48 -2.24|Leeds GB 53.8 -1.55|Edinburgh GB 55.95 -3.19|Belfast GB 54.6 -5.93|Cardiff GB 51.48 -3.18|Bristol GB 51.45 -2.59|Dublin IE 53.35 -6.26|Paris FR 48.86 2.35|Lyon FR 45.76 4.84|Berlin DE 52.52 13.4|Hamburg DE 53.55 9.99|Munich DE 48.14 11.58|Leipzig DE 51.34 12.37|Vienna AT 48.21 16.37|Linz AT 48.31 14.29|Zurich CH 47.38 8.54|St. Gallen CH 47.42 9.37|Amsterdam NL 52.37 4.9|Rotterdam NL 51.92 4.48|Delft NL 52.01 4.36|Eindhoven NL 51.44 5.47|Ghent BE 51.05 3.72|Leuven BE 50.88 4.7|Antwerp BE 51.22 4.4|Brussels BE 50.85 4.35|Liège BE 50.63 5.57|Luxembourg LU 49.61 6.13|Barcelona ES 41.39 2.17|Madrid ES 40.42 -3.7|Valencia ES 39.47 -.38|San Sebastián ES 43.32 -1.98|Lisbon PT 38.72 -9.14|Porto PT 41.15 -8.61|Milan IT 45.46 9.19|Rome IT 41.9 12.5|Turin IT 45.07 7.69|Stockholm SE 59.33 18.07|Gothenburg SE 57.71 11.97|Helsinki FI 60.17 24.94|Copenhagen DK 55.68 12.57|Oslo NO 59.91 10.75|Trondheim NO 63.43 10.4|Reykjavík IS 64.15 -21.94|Tallinn EE 59.44 24.75|Riga LV 56.95 24.11|Vilnius LT 54.69 25.28|Warsaw PL 52.23 21.01|Kraków PL 50.06 19.94|Prague CZ 50.08 14.44|Brno CZ 49.2 16.61|Bratislava SK 48.15 17.11|Budapest HU 47.5 19.04|Bucharest RO 44.43 26.1|Sofia BG 42.7 23.32|Maribor SI 46.55 15.65|Zagreb HR 45.81 15.98|Belgrade RS 44.79 20.45|Athens GR 37.98 23.73|Limassol CY 34.68 33.04|Valletta MT 35.9 14.51|Kyiv UA 50.45 30.52`.split('|').map((l) => { const m = l.match(/^(.+) ([A-Z]{2}) (\S+) (\S+)$/); return [m[1], { cc: m[2], p: project(+m[4], +m[3]).map((v) => +v.toFixed(2)) }]; }));
+const slug = (s) => s.normalize('NFD').replace(/[^\w ]/g, '').trim().toLowerCase().replace(/\s+/g, '-');
+const num = (v) => (v ? +v : null);
+const rows = fs.readFileSync(new URL('../data/investors.psv', import.meta.url), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => {
+  const [name, city, type, door, url, source, email, stages, geo, sectors, cheque, min, max, quote] = l.split('|');
+  if (!CITY[city]) throw new Error(`No coordinates for ${city}`);
+  return { id: slug(name), name, city, cc: CITY[city].cc, p: CITY[city].p, type, door, url, source, email, stages: stages === '*' ? null : [...stages], geo: geo === '*' ? null : geo.split(','), sectors: sectors === '*' ? null : sectors.split(','), cheque, min: num(min), max: num(max), quote };
+});
+fs.writeFileSync(new URL('../lib/investors.json', import.meta.url), JSON.stringify(rows));
+console.log(rows.length, 'investors,', new Set(rows.map((r) => r.city)).size, 'cities');
